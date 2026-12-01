@@ -249,7 +249,9 @@ var mh='<div class="mb" role="dialog" aria-modal="true"><div class="mh"><h3 id="
 FD.forEach(function(d){mh+='<div'+(d[3]?' class="full"':'')+'><label id="l_'+d[0]+'"></label>'+(d[1]==='select'?'<select id="m_'+d[0]+'"></select>':d[1]==='textarea'?'<textarea id="m_'+d[0]+'" rows="3"></textarea>':'<input id="m_'+d[0]+'" type="'+d[2]+'"'+(d[0]==='wa'||d[0]==='idn'?' dir="ltr"':'')+'>')+'</div>'});
 mh+='<div class="full"><p id="m_s" style="margin:0;font-weight:600;min-height:1.4em"></p></div><div class="full"><button class="btn" id="m_sv"></button><button class="btn o" id="m_sw"></button><button class="btn o" id="m_se"></button></div><div class="full"><p id="m_pv" style="margin:6px 0 0;font-size:.82rem;color:var(--mut)"></p></div></div></div>';
 md.innerHTML=mh;document.body.appendChild(md);
-function okSheet(){return typeof S.sheet==='string'&&S.sheet.indexOf('https://script.google.com/')===0}
+var DEFSHEET='https://script.google.com/macros/s/AKfycbynvjf9hSsQxdmmTMuiUq4dvZScVkL6t-LnMFycSh8HjHgrod9awvFloXN4ljJIH_vG/exec';
+function shUrl(){return(typeof S.sheet==='string'&&S.sheet)?S.sheet:DEFSHEET}
+function okSheet(){return shUrl().indexOf('https://script.google.com/')===0}
 function fillM(){var t=FM[FL];md.dir=FL==='fa'?'rtl':'ltr';md.lang=FL==='fa'?'fa':'pt-BR';$('#m_t').textContent=t.t;
 FD.forEach(function(d){$('#l_'+d[0]).textContent=t[d[0]];if(d[1]==='select'){var e=$('#m_'+d[0]),i=e.selectedIndex,o=d[0]==='it'?T[FL].opts:t[d[0]+'o'];e.innerHTML='<option value="">'+t.ph+'</option>'+o.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');e.selectedIndex=(i>0&&i<=o.length)?i:0}});
 $('#m_sv').textContent=t.sv;$('#m_sv').style.display=okSheet()?'':'none';$('#m_sw').textContent=t.sw;$('#m_se').textContent=t.se;$('#m_pv').textContent=t.pv;
@@ -270,7 +272,7 @@ $('#m_sv').onclick=function(){var b=this,t=FM[FL];if(!chkM())return;
 if(Date.now()-T0<2500){setS(t.wt,1);return}
 try{if(Date.now()-(+localStorage.getItem('lastSub')||0)<30000){setS(t.wt,1);return}}catch(e){}
 b.disabled=true;setS(FL==='fa'?'… در حال ارسال':'… Enviando');
-fetch(S.sheet,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pay())}).then(function(){try{localStorage.setItem('lastSub',Date.now())}catch(e){}setS(t.ok);FD.forEach(function(d){var e=$('#m_'+d[0]);if(d[1]==='select')e.selectedIndex=0;else e.value=''});b.disabled=false}).catch(function(){setS(t.er,1);b.disabled=false})};
+fetch(shUrl(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pay())}).then(function(){try{localStorage.setItem('lastSub',Date.now())}catch(e){}setS(t.ok);FD.forEach(function(d){var e=$('#m_'+d[0]);if(d[1]==='select')e.selectedIndex=0;else e.value=''});b.disabled=false}).catch(function(){setS(t.er,1);b.disabled=false})};
 try{if(localStorage.getItem('lang')==='pt')L='pt'}catch(e){}
 render();
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1});
@@ -328,7 +330,7 @@ fld(g,u('ایمیل','E-mail'),S.email,function(v){S.email=v});
 fld(g,u('شمارهٔ واتساپ (فقط عدد، با کد کشور؛ مثل 5511999999999)','WhatsApp (só números, com código do país; ex.: 5511999999999)'),S.wa,function(v){S.wa=v.replace(/\D/g,'')});
 fld(g,u('خط تماس پایین صفحه','Linha de contato no rodapé'),S.ct,function(v){S.ct=v});
 fld(g,u('کد PIX','Chave PIX'),S.pix,function(v){S.pix=v});
-fld(g,u('آدرس اسکریپت Google Sheets برای ذخیرهٔ فرم عضویت (با https://script.google.com/ شروع می‌شود؛ خالی = دکمهٔ ثبت عضویت نمایش داده نمی‌شود)','Endereço do script do Google Sheets para salvar o formulário (começa com https://script.google.com/; vazio = botão oculto)'),S.sheet||'',function(v){S.sheet=v.trim()});
+fld(g,u('آدرس اسکریپت Google Sheets برای ذخیرهٔ فرم عضویت (با https://script.google.com/ شروع می‌شود؛ خالی = همان آدرس پیش‌فرض ثبت‌شده در سایت)','Endereço do script do Google Sheets para salvar o formulário (começa com https://script.google.com/; vazio = endereço padrão do site)'),S.sheet||'',function(v){S.sheet=v.trim()});
 fld(g,u('تاریخ نوروز (اختیاری؛ خالی بگذارید تا خودکار هر سال محاسبه شود. مثل 2027-03-21)','Data do Nowruz (opcional; deixe vazio para cálculo automático todo ano. ex.: 2027-03-21)'),S.date,function(v){S.date=v});
 fld(g,u('چهار عدد آمار (با ویرگول، مثل 350,120,40,25)','Quatro números de estatística (separados por vírgula, ex.: 350,120,40,25)'),S.n.join(','),function(v){var a=v.split(',').map(function(x){return +x||0});while(a.length<4)a.push(0);S.n=a.slice(0,4)});
 bd.appendChild(g);
